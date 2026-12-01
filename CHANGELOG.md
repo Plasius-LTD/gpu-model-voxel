@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [0.1.9] - 2026-12-01
+
 - Refresh the development-only process launcher to patched cross-spawn 7.1.2 and retain Windows argument-boundary regression coverage.
 
 - Require tokenless GitHub OIDC publication, remove legacy bootstrap credentials and preserve the package-specific build and release checks.
@@ -183,3 +197,4 @@ All notable changes to this project are documented in this file.
 [0.1.6]: https://github.com/Plasius-LTD/gpu-model-voxel/releases/tag/v0.1.6
 [0.1.7]: https://github.com/Plasius-LTD/gpu-model-voxel/releases/tag/v0.1.7
 [0.1.8]: https://github.com/Plasius-LTD/gpu-model-voxel/releases/tag/v0.1.8
+[0.1.9]: https://github.com/Plasius-LTD/gpu-model-voxel/releases/tag/v0.1.9
