@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- Refresh the development-only process launcher to patched cross-spawn 7.1.2 and retain Windows argument-boundary regression coverage.
+
+- Require tokenless GitHub OIDC publication, remove legacy bootstrap credentials and preserve the package-specific build and release checks.
+
 - **Added**
   - (placeholder)
 
