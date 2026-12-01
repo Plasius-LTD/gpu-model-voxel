@@ -73,10 +73,11 @@ npm run pack:check
 
 GitHub CI and CD follow the released `@plasius/schema` v1.4.2 package
 template, using privacy checks, exact-main validation, immutable tarball and
-SBOM sealing, provenance, and npm OIDC. The first registry publication may use
-only the explicit, release-bound and time-limited `bootstrap_first_publish`
-production gate while the package is absent; the credential is removed after
-trusted publishing is bound. Release preparation advances to a new version
+SBOM sealing, provenance, and npm OIDC. Every release now requires the hosted
+OIDC publisher with distinct empty npm configs; the former bootstrap input and
+credential path are permanently removed. See the [publication design](docs/design/tokenless-npm-publication.md)
+and [ADR 0002](docs/adrs/adr-0002-tokenless-npm-publication.md).
+Release preparation advances to a new version
 instead of rewriting an incomplete release tag that belongs to an earlier
 immutable commit.
 

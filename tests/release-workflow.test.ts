@@ -48,17 +48,17 @@ describe("release preparation workflow", () => {
     expect(ciWorkflow).not.toContain("self-hosted");
   });
 
-  it("preserves the Schema release contract with a bounded bootstrap extension", () => {
+  it("preserves the Schema release contract with no bootstrap route", () => {
     expect(cdWorkflow).toContain("Wait for successful exact-SHA main CI");
     expect(cdWorkflow).toContain(
       "node scripts/verify-public-package.cjs --inventory-stdin",
     );
     expect(cdWorkflow).toContain('npm publish "./${TARBALL}"');
-    expect(cdWorkflow).toContain("bootstrap_first_publish:");
+    expect(cdWorkflow).not.toContain("bootstrap_first_publish");
     expect(cdWorkflow).toContain(
-      'if: steps.release.outputs.should_publish_npm == \'true\' && inputs.bootstrap_first_publish != true',
+      "if: steps.release.outputs.should_publish_npm == 'true'",
     );
-    expect(cdWorkflow).toContain(
+    expect(cdWorkflow).not.toContain(
       'if [ "${PACKAGE_VERSION}" != "0.1.1" ]; then',
     );
   });
