@@ -52,6 +52,25 @@ emitted vertex, allowing compatibility renderers to retain the decoded PVOX
 colour, roughness, metallic, specular, and emission grouping without making
 the triangle cache a catalog artifact.
 
+For an opt-in compact surface cache:
+
+```ts
+const mesh = createPvoxSurfaceMeshV1(decoded, { faceMerging: "greedy" });
+```
+
+Greedy meshing is limited to wholly opaque palettes (alpha exactly 1), and combines only adjacent coplanar exposed unit faces with the
+same surface-palette index into rectangles. It does not modify the PVOX
+artifact, authored pose, grid, materials, voxel occupancy, collision semantics
+or derived bounds. Corners are evaluated from integer-grid coordinates to
+avoid accumulated rounding at shared edges. If any palette entry is non-opaque, the opt-in also keeps legacy triangles. For externally assigned blend/transmission materials (even if the PVOX palette is opaque), explicitly use "none". Triangulation affects per-triangle source-over sorting. The default ("none") keeps
+the original per-face vertex ordering and exact output. Greedy may change
+triangulation and vertex ordering, so do not rely on old vertex indices.
+The unit-face `maximumFaces` preflight limit applies before merging; this is
+not an admission bypass. Surface simplification does not eliminate occluded
+faces in screen space, and native shadow/pixel equivalence is approximate
+rather than guaranteed bit identical. It is not a new PVOX wire format or
+a mixed-resolution occupancy representation.
+
 See [ADR 0001](./docs/adrs/adr-0001-pvox-static-preview-boundary.md)
 and [TDR 0001](./docs/tdrs/tdr-0001-pvox-v1-record-layouts.md) for the
 closed demo profile and exact records.
