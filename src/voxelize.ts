@@ -89,6 +89,8 @@ export interface VoxelizationResultV1 {
   readonly fidelityWarnings: readonly string[];
 }
 
+export const PVOX_NORMAL_CANCELLATION_WARNING_PREFIX_V1 = "normal-cancellation-fallback-voxels:" as const;
+
 interface MutableVoxel {
   readonly x: number;
   readonly y: number;
@@ -96,6 +98,7 @@ interface MutableVoxel {
   normalX: number;
   normalY: number;
   normalZ: number;
+  readonly firstCanonicalNormal: Vec3;
   surfaceIndex: number;
   hits: number;
 }
@@ -381,6 +384,7 @@ function addVoxel(
     normalX: triangle.normal[0],
     normalY: triangle.normal[1],
     normalZ: triangle.normal[2],
+    firstCanonicalNormal: triangle.normal,
     surfaceIndex: triangle.surfaceIndex,
     hits: 1,
   });
@@ -509,8 +513,15 @@ export function voxelizeStaticShellV1(
   }
   if (voxels.size === 0) throw new Error("Voxelisation produced no surface samples.");
 
+  let cancellationFallbacks = 0;
   const orderedVoxels = [...voxels.values()].map((voxel): VoxelSampleV1 => {
-    const normal = normalize([voxel.normalX, voxel.normalY, voxel.normalZ], "voxel normal");
+    const sum: Vec3 = [voxel.normalX, voxel.normalY, voxel.normalZ];
+    // The contributing triangles were validated and canonically sorted before
+    // insertion, including material identity, positions and normal. A finite
+    // cancelled aggregate is ambiguous, not an invalid individual triangle.
+    const cancelled = length(sum) <= 1e-12;
+    if (cancelled) cancellationFallbacks += 1;
+    const normal = cancelled ? voxel.firstCanonicalNormal : normalize(sum, "voxel normal");
     return Object.freeze({
       x: voxel.x,
       y: voxel.y,
@@ -532,6 +543,7 @@ export function voxelizeStaticShellV1(
     "texture-input-unsupported",
     "physical-properties-default-not-world-editable",
     "native-gpu-sparse-traversal-not-qualified",
+    ...(cancellationFallbacks > 0 ? [PVOX_NORMAL_CANCELLATION_WARNING_PREFIX_V1 + cancellationFallbacks] : []),
   ] as const;
   return Object.freeze({
     profileVersion: PVOX_STATIC_COMPILER_INPUT_PROFILE_VERSION_V1,

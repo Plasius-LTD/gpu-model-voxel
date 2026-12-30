@@ -39,3 +39,22 @@ describe("static shell voxelisation", () => {
     expect(() => invoke(cubeCompilerInput())).toThrow();
   });
 });
+
+describe("opposed contributing normals", () => {
+  it("keeps a real canonical contributing normal for valid opposite faces, without changing occupancy or material", () => {
+    const input=cubeCompilerInput();
+    const opposite=input.worldTriangles.map(t=>({...t,positions:[t.positions[0],t.positions[2],t.positions[1]] as typeof t.positions,normals:t.normals.map(n=>n.map(v=>-v)) as unknown as typeof t.normals}));
+    const doubled={...input,worldTriangles:[...input.worldTriangles,...opposite]};
+    const baseline=voxelizeStaticShellV1(input,{longestAxisCells:8});
+    const result=voxelizeStaticShellV1(doubled,{longestAxisCells:8});
+    expect(result.voxels.map(v=>[v.x,v.y,v.z,v.surfaceIndex])).toEqual(baseline.voxels.map(v=>[v.x,v.y,v.z,v.surfaceIndex]));
+    expect(result.fidelityWarnings).toContain("normal-cancellation-fallback-voxels:"+result.voxels.length);
+    for(const v of result.voxels) {
+      expect(Math.hypot(...v.normal)).toBeCloseTo(1);
+      expect(input.worldTriangles.some(t=>triangleIntersectsBox(t.positions,[result.origin[0]+(v.x+.5)*result.cellSizeMetres,result.origin[1]+(v.y+.5)*result.cellSizeMetres,result.origin[2]+(v.z+.5)*result.cellSizeMetres],Array(3).fill(result.cellSizeMetres/2) as [number,number,number])&&
+        Math.abs(v.normal.reduce((sum,x,i)=>sum+x*t.normals[0][i]!,0))===1)).toBe(true);
+    }
+    expect(voxelizeStaticShellV1({...doubled,worldTriangles:[...doubled.worldTriangles].reverse()},{longestAxisCells:8})).toEqual(result);
+    expect(()=>voxelizeStaticShellV1(doubled,{longestAxisCells:8,maximumOccupiedVoxels:1})).toThrow();
+  });
+});

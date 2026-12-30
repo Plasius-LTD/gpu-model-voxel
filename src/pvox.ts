@@ -56,12 +56,14 @@ import {
   voxelizeStaticShellV1,
   PVOX_STATIC_COMPILER_INPUT_PROFILE_VERSION_V1,
   PVOX_STATIC_PREVIEW_LIMITS_V1,
+  PVOX_NORMAL_CANCELLATION_WARNING_PREFIX_V1,
   type NormalizedSurfaceV1,
   type VoxelBrickV1,
   type VoxelizationResultV1,
 } from "./voxelize.js";
 
 export const PVOX_COMPILER_VERSION_V1 = "@plasius/gpu-model-voxel/0.1-static-preview" as const;
+export const PVOX_COMPILER_NORMAL_CANCELLATION_VERSION_V1 = "@plasius/gpu-model-voxel/0.1-static-preview-normal-cancellation-v1" as const;
 export const PVOX_FIXED_POINT_FRACTION_BITS_V1 = 24 as const;
 export const PVOX_SURFACE_SAMPLE_BYTES_V1 = 16 as const;
 export const PVOX_BRICK_PAYLOAD_CODEC_FIXED_V1 = 0 as const;
@@ -611,7 +613,10 @@ async function hashCompilationInput(
     utf8("PVOX-COMPILATION-INPUT-V1\0"),
     hexToBytes(voxelization.sourceContentHash),
     hexToBytes(voxelization.canonicalDocumentHash),
-    utf8(PVOX_COMPILER_VERSION_V1),
+    // Previously valid inputs retain the original algorithm hash exactly.
+    // Inputs needing the new normal fallback bind the new algorithm identity.
+    utf8(voxelization.fidelityWarnings.some(w => w.startsWith(PVOX_NORMAL_CANCELLATION_WARNING_PREFIX_V1))
+      ? PVOX_COMPILER_NORMAL_CANCELLATION_VERSION_V1 : PVOX_COMPILER_VERSION_V1),
     utf8(JSON.stringify({
       profileVersion: PVOX_STATIC_COMPILER_INPUT_PROFILE_VERSION_V1,
       longestAxisCells: options.longestAxisCells,

@@ -1,6 +1,7 @@
 import {
   PVOX_BRICK_RECORD_LAYOUT_V1,
   PVOX_COMPILER_VERSION_V1,
+  PVOX_COMPILER_NORMAL_CANCELLATION_VERSION_V1,
   PVOX_DIRECTORY_ENTRY_LAYOUT_V1,
   PVOX_PAGE_SIZE_BYTES,
   PVOX_REVIEW_VIEW_ORDER_V1,
@@ -300,5 +301,24 @@ describe("PVOX 1.0 static preview", () => {
     })).toThrow(/invalid voxel/u);
     await expect(renderPvoxReviewViewsV1(decoded, { width: 32 })).rejects.toThrow(/dimensions/u);
     await expect(renderPvoxReviewViewsV1(decoded, { background: [0, 0, 0, 999] })).rejects.toThrow(/background/u);
+  });
+});
+
+describe("opposed valid surface compilation identity",()=>{
+  it("binds the cancellation algorithm only when needed and independently validates the closed artifact",async()=>{
+    const input=cubeCompilerInput();
+    const opposite=input.worldTriangles.map(t=>({...t,positions:[t.positions[0],t.positions[2],t.positions[1]] as typeof t.positions,normals:t.normals.map(n=>n.map(v=>-v)) as unknown as typeof t.normals}));
+    const doubled={...input,worldTriangles:[...input.worldTriangles,...opposite]};
+    const first=await compilePvoxStaticShellV1(doubled,{longestAxisCells:8}),reordered=await compilePvoxStaticShellV1({...doubled,worldTriangles:[...doubled.worldTriangles].reverse()},{longestAxisCells:8});
+    expect(first.bytes).toEqual(reordered.bytes);
+    const decoded=await validatePvoxV1(first.bytes,{artifactSha256:first.evidence.artifactSha256});
+    expect(first.evidence.fidelityWarnings).toContain("normal-cancellation-fallback-voxels:"+decoded.voxels.length);
+    const baseline=await compilePvoxStaticShellV1(input,{longestAxisCells:8});
+    expect(first.evidence.compilationInputHash).not.toEqual(baseline.evidence.compilationInputHash);
+    expect(first.evidence.compilationInputHash).toEqual(await sha256(concatenate([
+      utf8("PVOX-COMPILATION-INPUT-V1\0"),hexToBytes(input.sourceEvidence.sourceContentHash),hexToBytes(input.canonicalDocumentHash),
+      utf8(PVOX_COMPILER_NORMAL_CANCELLATION_VERSION_V1),utf8(JSON.stringify({profileVersion:PVOX_STATIC_COMPILER_INPUT_PROFILE_VERSION_V1,longestAxisCells:8,maximumOccupiedVoxels:262_144,maximumTriangleCellTests:12_000_000,geometryMode:"shell",lodCount:1})),
+    ])));
+    expect(baseline.evidence.fidelityWarnings.every(w=>!w.startsWith("normal-cancellation-fallback-voxels:"))).toBe(true);
   });
 });
