@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 ## Unreleased
 
 - **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [0.2.0] - 2026-12-30
+
+- **Added**
   - Optional greedy opaque same-material coplanar merging of validated PVOX surface caches, preserving the default and original unit-face admission budget. (#32)
 
 - **Changed**
@@ -232,3 +246,4 @@ All notable changes to this project are documented in this file.
 [0.1.9]: https://github.com/Plasius-LTD/gpu-model-voxel/releases/tag/v0.1.9
 [0.1.10]: https://github.com/Plasius-LTD/gpu-model-voxel/releases/tag/v0.1.10
 [0.1.11]: https://github.com/Plasius-LTD/gpu-model-voxel/releases/tag/v0.1.11
+[0.2.0]: https://github.com/Plasius-LTD/gpu-model-voxel/releases/tag/v0.2.0
