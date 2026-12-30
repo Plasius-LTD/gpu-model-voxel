@@ -8,3 +8,5 @@ export * from "./voxelize.js";
 export * from "./pvox.js";
 export * from "./surface-mesh.js";
 export * from "./review.js";
+
+export * from "./surface-shading.js";

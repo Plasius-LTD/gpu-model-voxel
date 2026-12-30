@@ -8,7 +8,7 @@ All notable changes to this project are documented in this file.
   - Optional greedy opaque same-material coplanar merging of validated PVOX surface caches, preserving the default and original unit-face admission budget. (#32)
 
 - **Changed**
-  - (placeholder)
+  - Optional separate same-material source shading normals with crease and ambiguity guards; geometric output remains unchanged. (#36)
 
 - **Fixed**
   - Retain a deterministic contributing normal for valid cells whose accumulated normals cancel, with explicit fallback evidence and unchanged previously valid artifact bytes. (#34)

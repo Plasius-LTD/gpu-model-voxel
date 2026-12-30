@@ -119,3 +119,37 @@ closure. Previously successful input artifacts retain the legacy compiler
 identity and byte output. Individual invalid source triangles and
 non-finite or over-budget input still reject. Shading/physics consumers
 must not infer an exact double-sided normal from the chosen sample.
+### Optional source-normal shading (render only)
+
+```ts
+import { createPvoxSurfaceMeshV1, createPvoxShadingNormalsV1 } from "@plasius/gpu-model-voxel";
+
+const mesh = createPvoxSurfaceMeshV1(decoded);
+const shadingNormals = createPvoxShadingNormalsV1(decoded, mesh, {
+  mode: "source",
+  compilationEvidence: evidence, // trusted compiler evidence for this exact artifact
+  strength: 0.82,
+  creaseDegrees: 35,
+});
+// Only the renderer consumes shadingNormals. Collision and queries keep mesh.normals.
+```
+
+Source shading is explicit for curated opaque character/organic assets. The
+default returns a copy of flat geometric normals; missing or mismatched
+compiler evidence, recorded normal-cancellation ambiguity, or a nonopaque
+palette also retains flat normals. External blend/transmission materials
+must remain flat unless independently qualified. Keep authored bricks,
+tools and other intentionally sharp surfaces in flat mode.
+
+Only finite, same-material coherent corner-neighbor source normals are
+combined, in the outward geometric hemisphere, with a configurable crease
+limit. For a curated per-material character look, provide `surfaceSettings: [{surfaceIndex, strength, creaseDegrees}]`; only those exact palette IDs are enabled, with omitted settings inheriting the model defaults. The palette IDs are artifact-specific; author and verify them for each tier. Unit and larger same-material rectangles are accepted; the helper
+validates their integer-grid exposed material coverage. The existing shader
+can interpolate these shading normals at rasterization; a large merged face
+approximates the field using its corner values, not every omitted unit face.
+Store/manage the separate normal array within existing model budgets
+(12 bytes per unique vertex); no extra submitted vertices, positions,
+occupancy, palette, triangle indices, or artifact identity are changed.
+This changes lighting, not silhouette topology, bevel geometry or physical
+normals. Shadow receiver bias may depend on the shading direction, so
+validate visual/shadow behaviour on the target renderer and device.
