@@ -70,6 +70,10 @@ describe("optional greedy surface mesh", () => {
     expect(() => coverage({...greedy,indices:duplicate},d)).toThrow(/Duplicate/u);
     expect(await validatePvoxV1(compiled.bytes)).toEqual(decoded);
     expect(() => createPvoxSurfaceMeshV1(d, {faceMerging: "unsupported" as never})).toThrow(/faceMerging/u);
+    const translucent = {...d,surfaces:[{...palette[0]!,baseColor:[.2,.4,.8,.5] as const},palette[1]!]};
+    // Per-triangle alpha sorting is not invariant under merging. Keep exact
+    // legacy triangles whenever any palette material is potentially blended.
+    expect(createPvoxSurfaceMeshV1(translucent,{faceMerging:"greedy"})).toEqual(createPvoxSurfaceMeshV1(translucent));
     const originalShell = createPvoxSurfaceMeshV1(decoded);
     const mergedShell = createPvoxSurfaceMeshV1(decoded, {faceMerging: "greedy"});
     expect(coverage(mergedShell, decoded)).toEqual(coverage(originalShell, decoded));

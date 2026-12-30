@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 ## Unreleased
 
 - **Added**
-  - Optional greedy same-material coplanar merging of validated PVOX surface caches, preserving the default and original unit-face admission budget. (#32)
+  - Optional greedy opaque same-material coplanar merging of validated PVOX surface caches, preserving the default and original unit-face admission budget. (#32)
 
 - **Changed**
   - (placeholder)

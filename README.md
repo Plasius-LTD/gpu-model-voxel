@@ -58,11 +58,11 @@ For an opt-in compact surface cache:
 const mesh = createPvoxSurfaceMeshV1(decoded, { faceMerging: "greedy" });
 ```
 
-Greedy meshing combines only adjacent coplanar exposed unit faces with the
+Greedy meshing is limited to wholly opaque palettes (alpha exactly 1), and combines only adjacent coplanar exposed unit faces with the
 same surface-palette index into rectangles. It does not modify the PVOX
 artifact, authored pose, grid, materials, voxel occupancy, collision semantics
 or derived bounds. Corners are evaluated from integer-grid coordinates to
-avoid accumulated rounding at shared edges. The default ("none") keeps
+avoid accumulated rounding at shared edges. If any palette entry is non-opaque, the opt-in also keeps legacy triangles. For externally assigned blend/transmission materials (even if the PVOX palette is opaque), explicitly use "none". Triangulation affects per-triangle source-over sorting. The default ("none") keeps
 the original per-face vertex ordering and exact output. Greedy may change
 triangulation and vertex ordering, so do not rely on old vertex indices.
 The unit-face `maximumFaces` preflight limit applies before merging; this is

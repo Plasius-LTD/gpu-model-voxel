@@ -168,7 +168,11 @@ export function createPvoxSurfaceMeshV1(
   if (faceCount === 0) throw new Error("PVOX-derived surface cache contains no exposed faces.");
   // The admission limit above counts unit faces before merging. An opt-in cache
   // cannot admit a larger input merely because its final mesh is smaller.
-  const merged = faceMerging === "greedy" ? mergeExposedFaces(decoded, occupied, faceCount) : undefined;
+  // Source-over renderers sort triangles; replacing small blended triangles
+  // with larger ones is not equivalent even when physical coverage matches.
+  // Preserve the legacy triangle ordering for any potentially blended palette.
+  const merged = faceMerging === "greedy" && decoded.surfaces.every(surface=>surface.baseColor[3]===1)
+    ? mergeExposedFaces(decoded, occupied, faceCount) : undefined;
   const outputFaceCount = merged?.length ?? faceCount;
   const positions = new Float32Array(outputFaceCount * 4 * 3);
   const normals = new Float32Array(outputFaceCount * 4 * 3);
