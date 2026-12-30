@@ -103,3 +103,19 @@ immutable commit.
 ## Licence
 
 Apache-2.0. See [LICENSE](./LICENSE).
+
+### Opposing source normal cancellation
+
+A valid thin or double-sided shell can contain opposing contributing triangle
+normals in a single occupied cell. If their finite sum is degenerate, the
+compiler retains the first actual normal in canonical triangle order
+(material, positions, normalized normal). Occupancy, selected palette,
+coverage and resource limits are unchanged. This is a deterministic
+representative normal for an ambiguous cell, not evidence of a unique
+physical surface direction. The compilation evidence adds
+`normal-cancellation-fallback-voxels:<count>` only when used and binds a
+separate normal-cancellation compiler algorithm identity to the input
+closure. Previously successful input artifacts retain the legacy compiler
+identity and byte output. Individual invalid source triangles and
+non-finite or over-budget input still reject. Shading/physics consumers
+must not infer an exact double-sided normal from the chosen sample.

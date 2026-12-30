@@ -11,7 +11,7 @@ All notable changes to this project are documented in this file.
   - (placeholder)
 
 - **Fixed**
-  - (placeholder)
+  - Retain a deterministic contributing normal for valid cells whose accumulated normals cancel, with explicit fallback evidence and unchanged previously valid artifact bytes. (#34)
 
 - **Security**
   - (placeholder)
